@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>제주 워크샵 생존키트</title>
+    <style>
+        :root {
+            --primary: #FF3B30; /* 생존을 상징하는 긴급 레드 */
+            --bg: #F2F2F7;
+            --card: #FFFFFF;
+            --text: #1C1C1E;
+            --subtext: #8E8E93;
+            --warm: #FF9500;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+            background-color: var(--bg);
+            margin: 0; padding: 0; color: var(--text);
+            padding-bottom: 80px; user-select: none;
+        }
+        
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 20px; position: sticky; top: 0; z-index: 100;
+            border-bottom: 1px solid #E5E5EA;
+        }
+        h1 { margin: 0; font-size: 20px; font-weight: 800; color: var(--text); }
+        .subtitle { font-size: 13px; color: var(--subtext); margin-top: 4px; }
+
+        .tab-content { display: none; padding: 20px; animation: fadeIn 0.3s; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* 진행률 위젯 */
+        .survival-status {
+            background: white; padding: 20px; border-radius: 16px; margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05); text-align: center;
+        }
+        .status-bar-bg { background: #eee; height: 10px; border-radius: 5px; margin: 10px 0; overflow: hidden; }
+        .status-bar-fill { background: var(--primary); height: 100%; width: 0%; transition: width 0.3s; }
+
+        /* 리스트 스타일 */
+        .category-title { font-size: 17px; font-weight: 700; margin: 25px 0 10px; color: #333; }
+        .check-item {
+            background: var(--card); padding: 16px; margin-bottom: 8px; border-radius: 12px;
+            display: flex; align-items: center; box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+        }
+        .check-item input { width: 22px; height: 22px; margin-right: 15px; accent-color: var(--primary); }
+        .check-item label { flex: 1; font-size: 15px; line-height: 1.4; }
+        .check-item.checked label { text-decoration: line-through; color: #aaa; }
+        
+        /* 꿀팁 카드 */
+        .tip-card {
+            background: white; border-radius: 12px; padding: 20px; margin-bottom: 15px;
+            border-left: 5px solid var(--warm); line-height: 1.6; font-size: 14px;
+        }
+
+        /* 하단 탭 */
+        .tab-bar {
+            position: fixed; bottom: 0; left: 0; right: 0; background: white;
+            border-top: 1px solid #ddd; display: flex; padding: 10px 0 25px;
+        }
+        .tab-btn {
+            flex: 1; border: none; background: none; font-size: 11px; color: #999;
+            display: flex; flex-direction: column; align-items: center;
+        }
+        .tab-btn span { font-size: 20px; margin-bottom: 4px; }
+        .tab-btn.active { color: var(--primary); font-weight: 700; }
+
+        .toast { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.7); color: #fff; padding: 8px 16px; border-radius: 20px; opacity: 0; transition: opacity 0.3s; pointer-events: none;}
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🛡️ 제주 워크샵 생존키트</h1>
+        <div class="subtitle">추위 방어 & 멘탈 케어 맥시멀리스트</div>
+    </header>
+
+    <div id="tab1" class="tab-content active">
+        <div class="survival-status">
+            <div style="display:flex; justify-content:space-between; font-size:14px; color:#555;">
+                <span>생존 준비율</span>
+                <span id="percentTxt">0%</span>
+            </div>
+            <div class="status-bar-bg">
+                <div class="status-bar-fill" id="progBar"></div>
+            </div>
+            <div style="font-size:13px; color:#888;">빠진 것 없이 챙겨서 나를 지키자!</div>
+        </div>
+        <div id="listArea"></div>
+    </div>
+
+    <div id="tab2" class="tab-content">
+        <div class="tip-card" style="border-left-color: #FF3B30;">
+            <h3 style="margin:0 0 10px; color:#FF3B30;">🥶 추위 방어 전략</h3>
+            제주 바람은 패딩 틈새로 들어옵니다.<br>
+            1. **목/손목/발목**을 절대 내놓지 마세요.<br>
+            2. 실내는 덥고 밖은 춥습니다. **'얇게 여러 겹'**이 진리.<br>
+            3. 잘 때 웃풍이 있을 수 있으니 **수면 양말** 필수.
+        </div>
+
+        <div class="tip-card" style="border-left-color: #5856D6;">
+            <h3 style="margin:0 0 10px; color:#5856D6;">🧘‍♀️ 단체생활 멘탈 관리</h3>
+            1. **노이즈 캔슬링 이어폰**은 '말 걸지 마세요' 신호로 사용.<br>
+            2. **스팀 아이마스크**: 숙소에서 "저 눈이 너무 피로해서요" 하고 눈 감고 쉬기 딱 좋음.<br>
+            3. **멀티탭**: 챙겨가면 영웅 대접 받거나, 내 충전기 사수 가능.
+        </div>
+        
+        <div class="tip-card" style="border-left-color: #34C759;">
+            <h3 style="margin:0 0 10px; color:#34C759;">💊 컨디션 방어</h3>
+            회식 다음날을 위한 상쾌환, 과식 대비 소화제, 그리고 편두통약은 꼭 챙기세요. 내가 안 아파도 남 빌려주면 생색내기 좋습니다.
+        </div>
+    </div>
+
+    <div id="tab3" class="tab-content">
+        <h3 style="margin-top:0;">🔒 비밀 메모장</h3>
+        <textarea id="userMemo" style="width:100%; height:300px; border:none; padding:15px; border-radius:12px; resize:none; font-size:15px;" placeholder="스트레스 풀기용 메모... (자동 저장됨)"></textarea>
+    </div>
+
+    <nav class="tab-bar">
+        <button class="tab-btn active" onclick="switchTab('tab1', this)"><span>🎒</span>짐싸기</button>
+        <button class="tab-btn" onclick="switchTab('tab2', this)"><span>💡</span>생존팁</button>
+        <button class="tab-btn" onclick="switchTab('tab3', this)"><span>📝</span>메모</button>
+    </nav>
+    
+    <div class="toast" id="toast">저장 완료</div>
+
+    <script>
+        const survivalData = {
+            "🔥 추위 방어 (가장 중요)": [
+                "롱패딩 (무조건 따뜻한 거)", "후리스/경량패딩 (실내 레이어드)", 
+                "히트텍 상의 2벌 (U넥 추천-안 보이게)", "히트텍 하의/기모 스타킹",
+                "기모 바지/편한 슬랙스 (꽉 끼는거 X)", 
+                "목도리/머플러 (얼굴 파묻을 용도)", "수면 양말 2켤레",
+                "붙이는 핫팩 10개 (배/등)", "주머니용 핫팩 5개"
+            ],
+            "🛁 숙소/단체생활 (눈치X)": [
+                "잠옷 (노출 없는 편한 긴팔/긴바지)", "속옷 (여유있게)", 
+                "실내용 슬리퍼 (호텔 슬리퍼 불편함)", 
+                "이어플러그/귀마개 (코골이 방어)", "스팀 안대 (꿀잠용)",
+                "섬유탈취제 (고기 냄새 제거)", "종이비누/휴대용 손세정제"
+            ],
+            "💄 최소한의 꾸밈 & 보습": [
+                "스킨/로션/크림 (통째로)", "바디로션/핸드크림 (건조함)", 
+                "립밤 (수시로 바를 것)", "헤어 에센스", 
+                "기본 메이크업 파우치", "마스크팩 (밤에 붙이고 힐링)",
+                "드라이 샴푸 (혹시 늦잠 잘 경우)"
+            ],
+            "🔋 업무 & 딴짓 & 간식": [
+                "노트북 & 충전기", "멀티탭 3구 (필수템)", "보조배터리 대용량",
+                "노이즈 캔슬링 이어폰/헤드폰", 
+                "초콜릿/젤리 (당 떨어질 때 몰래 먹기)", 
+                "비타민/영양제/유산균", "숙취해소제/두통약/소화제"
+            ]
+        };
+
+        const listArea = document.getElementById('listArea');
+        let totalCheck = 0;
+
+        // 초기화 및 렌더링
+        function init() {
+            renderList();
+            loadData();
+        }
+
+        function renderList() {
+            listArea.innerHTML = '';
+            totalCheck = 0;
+
+            for (const [category, items] of Object.entries(survivalData)) {
+                const catTitle = document.createElement('div');
+                catTitle.className = 'category-title';
+                catTitle.textContent = category;
+                listArea.appendChild(catTitle);
+
+                items.forEach((item, index) => {
+                    totalCheck++;
+                    const uniqueId = category + index;
+                    
+                    const div = document.createElement('div');
+                    div.className = 'check-item';
+                    div.innerHTML = `
+                        <input type="checkbox" id="${uniqueId}" onchange="saveState('${uniqueId}')">
+                        <label for="${uniqueId}">${item}</label>
+                    `;
+                    listArea.appendChild(div);
+                });
+            }
+        }
+
+        function saveState(id) {
+            const checkbox = document.getElementById(id);
+            const isChecked = checkbox.checked;
+            
+            // 로컬 스토리지 저장
+            let savedData = JSON.parse(localStorage.getItem('jejuSurvivalData')) || {};
+            savedData[id] = isChecked;
+            localStorage.setItem('jejuSurvivalData', JSON.stringify(savedData));
+
+            // UI 업데이트
+            if (isChecked) checkbox.parentElement.classList.add('checked');
+            else checkbox.parentElement.classList.remove('checked');
+            
+            updateProgress();
+            showToast();
+        }
+
+        function loadData() {
+            const savedData = JSON.parse(localStorage.getItem('jejuSurvivalData')) || {};
+            const savedMemo = localStorage.getItem('jejuSurvivalMemo');
+
+            for (const [id, checked] of Object.entries(savedData)) {
+                const checkbox = document.getElementById(id);
+                if (checkbox) {
+                    checkbox.checked = checked;
+                    if (checked) checkbox.parentElement.classList.add('checked');
+                }
+            }
+            
+            if(savedMemo) document.getElementById('userMemo').value = savedMemo;
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const checkedCount = document.querySelectorAll('input[type="checkbox"]:checked').length;
+            const percent = Math.round((checkedCount / totalCheck) * 100);
+            document.getElementById('progBar').style.width = percent + '%';
+            document.getElementById('percentTxt').textContent = percent + '%';
+        }
+
+        // 메모장 자동 저장
+        document.getElementById('userMemo').addEventListener('input', function() {
+            localStorage.setItem('jejuSurvivalMemo', this.value);
+        });
+
+        // 탭 전환
+        window.switchTab = function(tabId, btn) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        };
+
+        function showToast() {
+            const t = document.getElementById('toast');
+            t.style.opacity = 1;
+            setTimeout(() => t.style.opacity = 0, 1500);
+        }
+
+        init();
+    </script>
+</body>
+</html>
